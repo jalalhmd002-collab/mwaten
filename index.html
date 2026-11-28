@@ -368,10 +368,37 @@
   <!-- Single Clean Theme-Aware Header -->
   <header id="appHeader" class="sticky top-0 z-30 bg-[#ffffff] dark:bg-[#1f242d] text-[#1e293b] dark:text-[#f1f5f9] border-b border-slate-200 dark:border-slate-700/80 border-t-4 border-t-[#881337] transition-colors duration-200">
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="bg-rose-50 dark:bg-rose-950/70 text-[#881337] dark:text-rose-200 border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 rounded-lg shrink-0">
-          <span class="font-extrabold text-sm tracking-tight num-en">JH</span>
+      <div class="relative flex items-center gap-2.5 min-w-0">
+        <button type="button" id="jhMenuBtn" aria-expanded="false" aria-controls="jhDropdownMenu" title="قائمة النظام" class="bg-rose-50 dark:bg-rose-950/70 text-[#881337] dark:text-rose-200 border border-rose-200 dark:border-rose-800 px-3 py-1.5 rounded-lg shrink-0 hover:border-[#881337] dark:hover:border-rose-400 transition cursor-pointer">
+          <span class="font-extrabold text-sm tracking-tight num-en pointer-events-none">JH</span>
+        </button>
+
+        <!-- Compact JH Dropdown Menu (z-index: 9999) -->
+        <div id="jhDropdownMenu" class="hidden fixed sm:absolute top-14 right-4 sm:top-full sm:right-0 sm:mt-2 w-64 max-w-[calc(100vw-2rem)] bg-[var(--bg)] border border-[var(--border)] rounded-xl shadow-xl py-1.5 z-[9999] text-xs animate-fadeIn">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 sheet-divider">
+            <span class="font-bold text-slate-600">حالة الاتصال</span>
+            <span class="inline-flex items-center gap-1.5 font-bold text-slate-800">
+              <span id="netDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span id="netText">متصل</span>
+            </span>
+          </div>
+
+          <button type="button" id="menuOpenQrBtn" class="w-full px-3.5 py-2.5 text-right flex items-center justify-between gap-2 font-bold text-slate-800 hover:bg-[var(--surface)] sheet-divider transition cursor-pointer">
+            <span>باركود ومشاركة الرابط</span>
+            <svg class="w-4 h-4 text-[#881337] dark:text-rose-300 shrink-0 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+          </button>
+
+          <a id="menuWhatsappShareLink" href="https://wa.me/?text=%D8%A8%D9%88%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%A7%D9%84%D8%B0%D8%A7%D8%AA%D9%8A%20%D9%88%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%20-%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AA%D9%85%D9%83%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%D9%8A%3A%0Ahttps%3A%2F%2Fjalalhmd002-collab.github.io%2Fmwaten%2F" target="_blank" rel="noopener noreferrer" class="w-full px-3.5 py-2.5 text-right flex items-center justify-between gap-2 font-bold text-emerald-700 hover:bg-[var(--surface)] sheet-divider transition">
+            <span>مشاركة مباشرة عبر واتساب</span>
+            <span class="text-[11px] font-bold">WhatsApp</span>
+          </a>
+
+          <button type="button" id="themeBtn" class="w-full px-3.5 py-2.5 text-right flex items-center justify-between gap-2 font-bold text-slate-800 hover:bg-[var(--surface)] transition cursor-pointer">
+            <span>تبديل المظهر</span>
+            <span id="themeModeLabel" class="text-[11px] font-bold text-[#881337] dark:text-rose-300">ليلي / نهاري</span>
+          </button>
         </div>
+
         <div class="min-w-0">
           <h1 class="font-extrabold text-base sm:text-lg leading-tight text-[#1e293b] dark:text-[#f1f5f9] truncate">منصة التمكين المجتمعي</h1>
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate">بوابة التسجيل الذاتي وتحديث بيانات الأسر</p>
@@ -379,22 +406,8 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
-        <a id="whatsappShareBtn" href="https://wa.me/?text=%D8%A8%D9%88%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%A7%D9%84%D8%B0%D8%A7%D8%AA%D9%8A%20%D9%88%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%20-%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AA%D9%85%D9%83%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%D9%8A%3A%0Ahttps%3A%2F%2Fjalalhmd002-collab.github.io%2Fmwaten%2F" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">
-          <span>واتساب</span>
-        </a>
-        <button type="button" id="openQrModalBtn" class="inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent text-[#1e293b] dark:text-[#f1f5f9] hover:border-[#881337] dark:hover:border-rose-400 text-xs font-bold whitespace-nowrap">
-          <span>باركود</span>
-        </button>
         <button type="button" id="pwaInstallBtn" class="hidden inline-flex items-center justify-center h-9 px-2.5 rounded-lg border border-[#881337] dark:border-rose-400 text-[#881337] dark:text-rose-200 text-xs font-bold whitespace-nowrap">
           <span>تثبيت</span>
-        </button>
-        <div id="netBadge" class="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-          <span id="netDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="netText">متصل</span>
-        </div>
-        <button type="button" id="themeBtn" title="تبديل المظهر" aria-label="تبديل المظهر" class="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-600 flex items-center justify-center text-[#1e293b] dark:text-[#f1f5f9] hover:border-[#881337] dark:hover:border-rose-400 shrink-0">
-          <svg class="hidden dark:block w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="block dark:hidden w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </div>
@@ -674,36 +687,36 @@
         رقم الهوية المسجل: <strong id="successNidText" class="num-en text-[#881337] dark:text-rose-300"></strong>
       </div>
       <div class="pt-2">
-        <button type="button" id="registerAnotherBtn" class="btn-outline border-[#881337] text-[#881337]">تسجيل مواطن آخر</button>
+        <button type="button" id="registerAnotherBtn" class="btn-outline">تسجيل مواطن آخر</button>
       </div>
     </section>
 
   </main>
 
-  <!-- QR Code Modal -->
-  <div id="qrCodeModal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-[var(--bg)] rounded-2xl border border-[var(--border)] w-full max-w-sm overflow-hidden animate-fadeIn">
-      <div class="px-4 py-3 sheet-divider flex items-center justify-between gap-2">
-        <h3 class="text-base font-extrabold text-slate-900">باركود بوابة التسجيل</h3>
-        <button type="button" id="closeQrModalXBtn" aria-label="إغلاق" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800">✕</button>
-      </div>
-
+  <!-- QR Code & Share Modal -->
+  <div id="qrCodeModal" class="fixed inset-0 z-[10000] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="p-5 text-center space-y-4">
         <p class="text-sm font-extrabold text-[#881337] dark:text-rose-300">امسح الباركود لفتح بوابة التسجيل</p>
 
         <div class="inline-flex items-center justify-center p-3.5 bg-white rounded-xl border border-slate-200 mx-auto">
-          <div id="qrCodeCanvasBox" class="w-[210px] h-[210px] flex items-center justify-center bg-white"></div>
+          <div id="qrCodeCanvasBox" class="w-[220px] h-[220px] flex items-center justify-center bg-white"></div>
         </div>
 
         <div class="text-xs text-slate-600 num-en break-all select-all">
           https://jalalhmd002-collab.github.io/mwaten/
         </div>
 
-        <div class="pt-1 flex items-center gap-2 flex-nowrap">
-          <button type="button" id="copyPortalUrlBtn" class="btn-maroon flex-1">
-            <span id="copyPortalUrlText">نسخ الرابط</span>
-          </button>
-          <button type="button" id="closeQrModalBtn" class="btn-outline shrink-0">إغلاق</button>
+        <div class="pt-1 space-y-2">
+          <a id="whatsappShareBtn" href="https://wa.me/?text=%D8%A8%D9%88%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%A7%D9%84%D8%B0%D8%A7%D8%AA%D9%8A%20%D9%88%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%20-%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AA%D9%85%D9%83%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%D9%8A%3A%0Ahttps%3A%2F%2Fjalalhmd002-collab.github.io%2Fmwaten%2F" target="_blank" rel="noopener noreferrer" class="w-full h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap transition">
+            <span>مشاركة الرابط عبر واتساب</span>
+          </a>
+
+          <div class="flex items-center gap-2 flex-nowrap">
+            <button type="button" id="copyPortalUrlBtn" class="btn-maroon flex-1">
+              <span id="copyPortalUrlText">نسخ الرابط</span>
+            </button>
+            <button type="button" id="closeQrModalBtn" class="btn-outline shrink-0">إغلاق</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1655,16 +1668,22 @@
 
       // ---------- QR Code & Share Modal Handler ----------
       function initShareAndQrModal() {
+        const encodedShareUrl = `https://wa.me/?text=${encodeURIComponent(WHATSAPP_SHARE_MESSAGE)}`;
         const waBtn = document.getElementById('whatsappShareBtn');
-        if (waBtn) {
-          waBtn.href = `https://wa.me/?text=${encodeURIComponent(WHATSAPP_SHARE_MESSAGE)}`;
-        }
+        const menuWaBtn = document.getElementById('menuWhatsappShareLink');
+        if (waBtn) waBtn.href = encodedShareUrl;
+        if (menuWaBtn) menuWaBtn.href = encodedShareUrl;
 
         const qrModal = document.getElementById('qrCodeModal');
         const qrBox = document.getElementById('qrCodeCanvasBox');
         let qrRendered = false;
 
         function openQrModal() {
+          const jhMenu = document.getElementById('jhDropdownMenu');
+          const jhBtn = document.getElementById('jhMenuBtn');
+          if (jhMenu) jhMenu.classList.add('hidden');
+          if (jhBtn) jhBtn.setAttribute('aria-expanded', 'false');
+
           if (!qrRendered && qrBox) {
             qrBox.innerHTML = '';
             if (typeof window.QRCode !== 'undefined') {
@@ -1681,16 +1700,18 @@
               qrBox.innerHTML = '<span class="text-xs text-slate-600">جارٍ تحميل الباركود...</span>';
             }
           }
-          qrModal.classList.remove('hidden');
-          document.body.style.overflow = 'hidden';
+          if (qrModal) {
+            qrModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+          }
         }
 
         function closeQrModal() {
-          qrModal.classList.add('hidden');
+          if (qrModal) qrModal.classList.add('hidden');
           document.body.style.overflow = '';
         }
 
-        document.getElementById('openQrModalBtn')?.addEventListener('click', openQrModal);
+        document.getElementById('menuOpenQrBtn')?.addEventListener('click', openQrModal);
         document.getElementById('closeQrModalBtn')?.addEventListener('click', closeQrModal);
         document.getElementById('closeQrModalXBtn')?.addEventListener('click', closeQrModal);
         qrModal?.addEventListener('click', (e) => {
@@ -1884,8 +1905,48 @@
         });
 
         // Theme & network status
-        document.getElementById('themeBtn').addEventListener('click', () => {
-          if (typeof window.__toggleRegTheme === 'function') window.__toggleRegTheme();
+        const jhBtn = document.getElementById('jhMenuBtn');
+        const jhMenu = document.getElementById('jhDropdownMenu');
+        const themeModeLabel = document.getElementById('themeModeLabel');
+
+        function syncJhMenuStatus() {
+          const isOnline = navigator.onLine;
+          const netDot = document.getElementById('netDot');
+          const netText = document.getElementById('netText');
+          if (netDot) netDot.className = `w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-rose-500'}`;
+          if (netText) netText.textContent = isOnline ? 'متصل' : 'غير متصل';
+          if (themeModeLabel) {
+            const isDark = document.documentElement.classList.contains('dark');
+            themeModeLabel.textContent = isDark ? 'تفعيل النهاري' : 'تفعيل الليلي';
+          }
+        }
+
+        syncJhMenuStatus();
+        window.addEventListener('online', syncJhMenuStatus);
+        window.addEventListener('offline', syncJhMenuStatus);
+
+        jhBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          syncJhMenuStatus();
+          const willOpen = jhMenu.classList.contains('hidden');
+          jhMenu.classList.toggle('hidden', !willOpen);
+          jhBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (jhMenu && !jhMenu.classList.contains('hidden') && !e.target.closest('#jhDropdownMenu') && !e.target.closest('#jhMenuBtn')) {
+            jhMenu.classList.add('hidden');
+            jhBtn?.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        document.getElementById('themeBtn')?.addEventListener('click', () => {
+          if (typeof window.__toggleRegTheme === 'function') {
+            window.__toggleRegTheme();
+            syncJhMenuStatus();
+          }
+          jhMenu?.classList.add('hidden');
+          jhBtn?.setAttribute('aria-expanded', 'false');
         });
 
         updateQuotaUI();
