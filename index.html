@@ -158,33 +158,31 @@
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
       --burgundy: #881337;
       --burgundy-hover: #700f2d;
-      --burgundy-soft: #fff1f2;
-      --bg: #f8fafc;
-      --panel: #ffffff;
+      --bg: #ffffff;
       --surface: #f8fafc;
       --surface-alt: #f1f5f9;
       --border: #cbd5e1;
-      --border-subtle: #e2e8f0;
+      --divider: #e2e8f0;
       --text-primary: #0f172a;
       --text-secondary: #334155;
       --text-muted: #64748b;
       color-scheme: light;
     }
 
-    /* Comfortable Dark Slate Gray Palette (NOT pitch black) */
+    /* Comfortable Dark Slate Gray Palette */
     html.dark {
       --bg: #1f242d;
-      --panel: #2a303c;
-      --surface: #323846;
+      --surface: #2a303c;
       --surface-alt: #252b36;
-      --border: #434c5e;
-      --border-subtle: #373f4e;
+      --border: #3f4859;
+      --divider: #323946;
       --text-primary: #f8fafc;
       --text-secondary: #e2e8f0;
       --text-muted: #94a3b8;
@@ -198,18 +196,18 @@
     }
 
     html {
-      font-size: 17px; /* All-Ages Accessible Base Size (17px-18px) */
+      font-size: 14.5px;
     }
     @media (min-width: 640px) {
       html {
-        font-size: 18px;
+        font-size: 15px;
       }
     }
 
     body {
       background-color: var(--bg);
       color: var(--text-primary);
-      line-height: 1.6;
+      line-height: 1.55;
       overscroll-behavior-y: none;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -223,105 +221,93 @@
     span.num-en, strong.num-en { display: inline-block; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.995); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fadeIn { animation: fadeIn 0.22s ease-out forwards; }
+    .animate-fadeIn { animation: fadeIn 0.18s ease-out forwards; }
 
-    /* Accessible Inputs & Dropdowns (min 50px touch height, >= 16px font) */
+    /* Clean Flat Inputs (42px height, 14.5px font) */
     .app-input {
       width: 100%;
-      min-height: 50px;
-      padding: 0.65rem 0.95rem;
+      height: 42px;
+      padding: 0.45rem 0.85rem;
       background-color: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 0.85rem;
-      font-size: 16px;
-      line-height: 1.45;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      font-size: 14.5px;
+      line-height: 1.4;
       color: var(--text-primary);
-      transition: all 0.15s ease-in-out;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
       outline: none;
     }
-    textarea.app-input { min-height: 92px; }
+    textarea.app-input { height: auto; min-height: 76px; padding-top: 0.55rem; padding-bottom: 0.55rem; }
     .app-input:focus {
-      background-color: var(--panel);
+      background-color: var(--bg);
       border-color: var(--burgundy);
-      box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.2);
     }
     html.dark .app-input:focus {
       border-color: #fb7185;
-      box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.22);
     }
     .app-input[readonly] {
       background-color: var(--surface-alt);
       color: var(--text-muted);
       cursor: not-allowed;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .app-label {
       display: block;
       font-weight: 700;
       color: var(--text-secondary);
-      font-size: 0.9rem;
-      margin-bottom: 0.4rem;
+      font-size: 14px;
+      margin-bottom: 0.3rem;
     }
 
-    /* Accessible Large Touch Buttons (min 50px height) */
+    /* Single-Line Compact Buttons */
     .btn-maroon {
-      min-height: 50px;
-      padding: 0.7rem 1.35rem;
-      border-radius: 0.85rem;
+      height: 42px;
+      padding: 0 1.15rem;
+      border-radius: 0.65rem;
       background-color: #881337;
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 14px;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      transition: all 0.15s ease;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease, transform 0.1s ease;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(136, 19, 55, 0.25);
     }
-    .btn-maroon:hover:not(:disabled) { background-color: #700f2d; transform: translateY(-1px); }
+    .btn-maroon:hover:not(:disabled) { background-color: #700f2d; }
     .btn-maroon:active:not(:disabled) { transform: scale(0.98); }
-    .btn-maroon:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn-maroon:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-outline {
-      min-height: 48px;
-      padding: 0.55rem 1.1rem;
-      border-radius: 0.85rem;
-      border: 1.5px solid var(--border);
-      background-color: var(--panel);
+      height: 42px;
+      padding: 0 1rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background-color: transparent;
       color: var(--text-secondary);
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 14px;
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      transition: all 0.15s ease;
+      gap: 0.35rem;
+      transition: border-color 0.15s ease, color 0.15s ease;
       cursor: pointer;
     }
     .btn-outline:hover { border-color: #881337; color: #881337; }
     html.dark .btn-outline:hover { border-color: #fda4af; color: #fda4af; }
 
-    /* Dark Slate Theme Overrides */
-    html.dark body { background-color: #1f242d; color: #f8fafc; }
-    html.dark #appHeader {
-      background-color: rgba(42, 48, 60, 0.95);
-      border-bottom-color: #434c5e;
+    .sheet-divider {
+      border-bottom: 1px solid var(--divider);
     }
-    html.dark .card-panel {
-      background-color: #2a303c !important;
-      border-color: #434c5e !important;
-      color: #f8fafc !important;
-    }
-    html.dark .sub-surface {
-      background-color: #323846 !important;
-      border-color: #434c5e !important;
-    }
+
     html.dark .text-slate-900,
     html.dark .text-slate-800 { color: #f8fafc !important; }
     html.dark .text-slate-700,
@@ -377,164 +363,141 @@
     })();
   </script>
 </head>
-<body class="min-h-screen flex flex-col pb-12">
+<body class="min-h-screen flex flex-col pb-10">
 
-  <!-- Translucent Header -->
-  <header id="appHeader" class="bg-white/95 backdrop-blur-md text-slate-800 border-b border-slate-200 border-t-4 border-t-[#881337] shadow-sm sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="bg-rose-50 dark:bg-rose-950/60 text-[#881337] dark:text-rose-200 border border-rose-200 dark:border-rose-800 px-3.5 py-2 rounded-xl shrink-0">
-          <span class="font-extrabold text-base tracking-tight num-en">JH</span>
+  <!-- Single Clean Theme-Aware Header -->
+  <header id="appHeader" class="sticky top-0 z-30 bg-[#ffffff] dark:bg-[#1f242d] text-[#1e293b] dark:text-[#f1f5f9] border-b border-slate-200 dark:border-slate-700/80 border-t-4 border-t-[#881337] transition-colors duration-200">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-rose-50 dark:bg-rose-950/70 text-[#881337] dark:text-rose-200 border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 rounded-lg shrink-0">
+          <span class="font-extrabold text-sm tracking-tight num-en">JH</span>
         </div>
-        <div class="truncate">
-          <h1 class="font-extrabold text-base sm:text-lg leading-tight text-slate-900 truncate">منصة التمكين المجتمعي</h1>
-          <p class="text-xs text-slate-500 truncate">بوابة التسجيل الذاتي وتحديث بيانات الأسر</p>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight text-[#1e293b] dark:text-[#f1f5f9] truncate">منصة التمكين المجتمعي</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">بوابة التسجيل الذاتي وتحديث بيانات الأسر</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="pwaInstallBtn" class="hidden inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl border border-[#881337] text-[#881337] dark:text-rose-200 dark:border-rose-400 bg-rose-50/70 dark:bg-rose-950/40 font-bold">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
+        <a id="whatsappShareBtn" href="https://wa.me/?text=%D8%A8%D9%88%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%A7%D9%84%D8%B0%D8%A7%D8%AA%D9%8A%20%D9%88%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%20-%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AA%D9%85%D9%83%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%D9%8A%3A%0Ahttps%3A%2F%2Fjalalhmd002-collab.github.io%2Fmwaten%2F" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">
+          <span>واتساب</span>
+        </a>
+        <button type="button" id="openQrModalBtn" class="inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent text-[#1e293b] dark:text-[#f1f5f9] hover:border-[#881337] dark:hover:border-rose-400 text-xs font-bold whitespace-nowrap">
+          <span>باركود</span>
+        </button>
+        <button type="button" id="pwaInstallBtn" class="hidden inline-flex items-center justify-center h-9 px-2.5 rounded-lg border border-[#881337] dark:border-rose-400 text-[#881337] dark:text-rose-200 text-xs font-bold whitespace-nowrap">
           <span>تثبيت</span>
         </button>
-        <div id="netBadge" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-600 text-slate-600 bg-white dark:bg-[#323846]">
-          <span id="netDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <div id="netBadge" class="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+          <span id="netDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="netText">متصل</span>
         </div>
-        <button type="button" id="themeBtn" title="تبديل المظهر (فاتح / داكن)" aria-label="تبديل المظهر" class="w-10 h-10 rounded-xl border border-slate-300 dark:border-slate-600 flex items-center justify-center text-slate-600 hover:border-[#881337]">
-          <svg class="hidden dark:block w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="block dark:hidden w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <button type="button" id="themeBtn" title="تبديل المظهر" aria-label="تبديل المظهر" class="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-600 flex items-center justify-center text-[#1e293b] dark:text-[#f1f5f9] hover:border-[#881337] dark:hover:border-rose-400 shrink-0">
+          <svg class="hidden dark:block w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="block dark:hidden w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- PWA Install Banner -->
-  <div id="pwaBanner" class="hidden max-w-3xl mx-auto px-4 sm:px-6 pt-4 w-full animate-fadeIn">
-    <div class="card-panel bg-white rounded-2xl border border-rose-200 border-t-4 border-t-[#881337] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start sm:items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-[#881337] text-white flex items-center justify-center shrink-0 font-extrabold text-sm num-en">JH</div>
-        <div>
-          <h4 class="text-sm font-bold text-slate-900">تثبيت بوابة التسجيل على هاتفك</h4>
-          <p class="text-xs text-slate-600 mt-0.5">أضف التطبيق إلى الشاشة الرئيسية لسهولة الوصول ومتابعة التسجيل.</p>
-          <p id="pwaIosHint" class="hidden mt-2 text-xs text-rose-900 bg-rose-50 dark:bg-[#323846] px-3 py-2 rounded-xl border border-rose-200">
-            على آيفون (Safari): اضغط على زر <strong>مشاركة (Share)</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.
-          </p>
-        </div>
+  <!-- Minimal PWA Install Strip -->
+  <div id="pwaBanner" class="hidden max-w-2xl mx-auto px-4 pt-3 w-full animate-fadeIn">
+    <div class="sheet-divider pb-3 flex items-center justify-between gap-2 text-xs">
+      <div>
+        <span class="font-bold text-slate-900">تثبيت بوابة التسجيل على هاتفك</span>
+        <span id="pwaIosHint" class="hidden block text-slate-600 mt-0.5">اضغط مشاركة (Share) ثم إضافة إلى الشاشة الرئيسية.</span>
       </div>
-      <div class="flex items-center justify-end gap-2 shrink-0">
-        <button type="button" id="pwaBannerDoInstall" class="btn-maroon !min-h-[44px] !py-2 !px-4 !text-xs">تثبيت الآن</button>
-        <button type="button" id="pwaBannerDismiss" class="btn-outline !min-h-[44px] !py-2 !px-3.5 !text-xs">لاحقاً</button>
+      <div class="flex items-center gap-2 flex-nowrap shrink-0">
+        <button type="button" id="pwaBannerDoInstall" class="btn-maroon !h-9 !px-3 !text-xs">تثبيت</button>
+        <button type="button" id="pwaBannerDismiss" class="btn-outline !h-9 !px-2.5 !text-xs">لاحقاً</button>
       </div>
     </div>
   </div>
 
-  <!-- Main Container -->
-  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex-1 w-full space-y-5">
+  <!-- Main Flat Sheet Container -->
+  <main class="max-w-2xl mx-auto px-4 py-6 flex-1 w-full">
 
-    <!-- Guidance & Rate Limit Info Banner -->
-    <div id="quotaBanner" class="card-panel bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-      <div class="flex items-center gap-2.5 text-slate-700">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#881337] shrink-0"></span>
-        <span>يرجى إدخال البيانات بدقة ومطابقتها للوثائق الرسمية.</span>
-      </div>
-      <div id="quotaStatusText" class="text-xs text-slate-500 font-semibold"></div>
-    </div>
-
-    <!-- STEP 1: MANDATORY NATIONAL ID GATE -->
-    <section id="step1Card" class="card-panel bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#881337] shadow-sm p-5 sm:p-7 space-y-5">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-xl bg-[#881337] text-white font-extrabold text-base flex items-center justify-center shrink-0 num-en">1</div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">التحقق من رقم الهوية</h2>
-            <p class="text-xs sm:text-sm text-slate-500">أدخل رقم الهوية المكون من 9 أرقام لفحص حالة التسجيل والمتابعة</p>
-          </div>
+    <!-- STEP 1: NATIONAL ID GATE -->
+    <section id="step1Card" class="pb-6 sheet-divider space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">التحقق من رقم الهوية</h2>
+          <p class="text-xs text-slate-500">أدخل رقم الهوية المكون من 9 أرقام لفحص حالة التسجيل والمتابعة</p>
         </div>
-        <button type="button" id="changeIdBtn" class="hidden btn-outline !min-h-[42px] !text-xs border-rose-300 text-[#881337]">تغيير رقم الهوية</button>
+        <button type="button" id="changeIdBtn" class="hidden btn-outline !h-9 !px-3 !text-xs border-rose-300 text-[#881337]">تغيير الهوية</button>
       </div>
 
-      <form id="idGateForm" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3.5">
+      <form id="idGateForm" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
         <div class="flex-1">
           <label for="gateNationalId" class="app-label">رقم الهوية (9 أرقام) *</label>
-          <input type="text" id="gateNationalId" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="مثال: 401234567" class="app-input text-lg font-bold tracking-wider num-en text-center sm:text-left" required>
+          <input type="text" id="gateNationalId" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="مثال: 401234567" class="app-input font-bold tracking-wider num-en text-center sm:text-left" required>
         </div>
-        <button type="submit" id="checkIdBtn" class="btn-maroon sm:w-60 shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <button type="submit" id="checkIdBtn" class="btn-maroon sm:w-52 shrink-0">
           <span id="checkIdBtnText">فحص الهوية والمتابعة</span>
         </button>
       </form>
 
-      <div id="gateErrorBox" class="hidden p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 text-rose-900 text-sm font-bold"></div>
+      <div id="gateErrorBox" class="hidden py-2 text-rose-700 text-sm font-bold"></div>
 
       <!-- Result A: Already Registered or Pending -->
-      <div id="statusRegisteredCard" class="hidden sub-surface p-5 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-4 animate-fadeIn">
-        <div class="flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <div class="space-y-1.5">
-            <h3 class="text-base sm:text-lg font-extrabold text-amber-950">
-              أنت مسجل مسبقاً في النظام (تاريخ التسجيل: <span id="regCardDate" class="num-en"></span>)
-            </h3>
-            <p class="text-xs sm:text-sm text-amber-900">
-              رقم الهوية <strong id="regCardNid" class="num-en"></strong> مسجل لدينا بالفعل. لا حاجة لإعادة التسجيل من جديد، ويمكنك تقديم طلب تحديث بيانات إذا لزم الأمر.
-            </p>
-          </div>
+      <div id="statusRegisteredCard" class="hidden pt-4 mt-2 border-t border-[var(--divider)] space-y-4 animate-fadeIn">
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-amber-800">
+            أنت مسجل مسبقاً في النظام (تاريخ التسجيل: <span id="regCardDate" class="num-en"></span>)
+          </h3>
+          <p class="text-sm text-slate-600">
+            رقم الهوية <strong id="regCardNid" class="num-en"></strong> مسجل لدينا بالفعل. يمكنك تحديث بياناتك أو فحص رقم آخر.
+          </p>
         </div>
-        <div class="pt-3 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-2.5">
-          <button type="button" id="toggleUpdateVerifyBtn" class="btn-outline border-amber-600 text-amber-950 hover:border-[#881337]">
-            طلب تحديث بيانات
+
+        <div class="flex items-center gap-2 flex-nowrap">
+          <button type="button" id="toggleUpdateVerifyBtn" class="btn-maroon flex-1">
+            تحديث البيانات
           </button>
-          <button type="button" data-action="back-to-step1" class="btn-outline border-slate-400 text-slate-800 hover:border-[#881337]">
-            → رجوع / فحص رقم آخر
+          <button type="button" data-action="back-to-step1" class="btn-outline flex-1">
+            → رجوع
           </button>
         </div>
 
-        <!-- Verification Box to Unlock Update Form -->
-        <div id="updateVerifyBox" class="hidden card-panel p-4 sm:p-5 rounded-xl bg-white border border-amber-300 space-y-4 animate-fadeIn">
+        <!-- Flat Verification Section to Unlock Update Form -->
+        <div id="updateVerifyBox" class="hidden pt-4 border-t border-[var(--divider)] space-y-3.5 animate-fadeIn">
           <div>
-            <h4 class="text-sm font-extrabold text-slate-900">التحقق من الهوية لفتح نموذج تحديث البيانات:</h4>
-            <p class="text-xs text-slate-500 mt-0.5">يرجى إدخال رقم الهاتف المسجل وتاريخ الميلاد المطابق للسجل.</p>
+            <h4 class="text-sm font-extrabold text-slate-900">التحقق لفتح نموذج التحديث:</h4>
+            <p class="text-xs text-slate-500">أدخل رقم الهاتف المسجل وتاريخ الميلاد المطابق.</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="app-label">رقم الهاتف المسجل *</label>
               <input type="tel" id="verifyPhoneInput" inputmode="numeric" maxlength="10" placeholder="0599123456" class="app-input num-en">
             </div>
             <div>
               <label class="app-label">تاريخ الميلاد المطابق *</label>
-              <div class="grid grid-cols-3 gap-2">
-                <select id="verifyDobDay" aria-label="يوم الميلاد للتحقق" class="app-input !px-2 text-sm num-en"></select>
-                <select id="verifyDobMonth" aria-label="شهر الميلاد للتحقق" class="app-input !px-2 text-sm"></select>
-                <select id="verifyDobYear" aria-label="سنة الميلاد للتحقق" class="app-input !px-2 text-sm num-en"></select>
+              <div class="grid grid-cols-3 gap-1.5">
+                <select id="verifyDobDay" aria-label="يوم الميلاد للتحقق" class="app-input !px-2 num-en"></select>
+                <select id="verifyDobMonth" aria-label="شهر الميلاد للتحقق" class="app-input !px-2"></select>
+                <select id="verifyDobYear" aria-label="سنة الميلاد للتحقق" class="app-input !px-2 num-en"></select>
               </div>
             </div>
           </div>
-          <div id="verifyErrorMsg" class="hidden text-xs sm:text-sm text-rose-700 font-bold"></div>
+          <div id="verifyErrorMsg" class="hidden text-xs text-rose-700 font-bold"></div>
           <div class="flex justify-end">
-            <button type="button" id="confirmVerifyUpdateBtn" class="btn-maroon">
-              تحقق وافتح نموذج التحديث
+            <button type="button" id="confirmVerifyUpdateBtn" class="btn-maroon w-full sm:w-auto">
+              تحقق وافتح النموذج
             </button>
           </div>
         </div>
       </div>
 
       <!-- Result B: Already Listed as Family Member -->
-      <div id="statusFamilyMemberCard" class="hidden sub-surface p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 space-y-4 animate-fadeIn">
-        <div class="flex items-start gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-rose-100 text-[#881337] border border-rose-300 flex items-center justify-center shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-          </div>
-          <div class="space-y-1.5">
-            <h3 class="text-base sm:text-lg font-extrabold text-rose-950">تنبيه: رقم الهوية مسجل ضمن أسرة</h3>
-            <p class="text-sm sm:text-base text-rose-900 font-bold leading-relaxed">
-              هذا الرقم مرفق مسبقاً ضمن أفراد أسرة مسجلة في النظام (زوج/ة أو ابن/ابنة)، ولا يمكن تكرار التسجيل بشكل مستقل.
-            </p>
-          </div>
+      <div id="statusFamilyMemberCard" class="hidden pt-4 mt-2 border-t border-[var(--divider)] space-y-3.5 animate-fadeIn">
+        <div class="space-y-1">
+          <h3 class="text-base font-extrabold text-rose-900">رقم الهوية مسجل ضمن أسرة</h3>
+          <p class="text-sm text-rose-800 font-bold leading-relaxed">
+            هذا الرقم مرفق مسبقاً ضمن أفراد أسرة مسجلة في النظام (زوج/ة أو ابن/ابنة)، ولا يمكن تكرار التسجيل بشكل مستقل.
+          </p>
         </div>
-        <div class="pt-3 border-t border-rose-200/80 flex justify-end">
-          <button type="button" data-action="back-to-step1" class="btn-outline border-rose-400 text-rose-950 hover:border-[#881337]">
+        <div class="flex items-center gap-2 flex-nowrap">
+          <button type="button" data-action="back-to-step1" class="btn-outline">
             → رجوع / فحص رقم آخر
           </button>
         </div>
@@ -542,66 +505,57 @@
     </section>
 
     <!-- STEP 2: REGISTRATION / UPDATE FORM -->
-    <section id="step2Card" class="hidden card-panel bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#881337] shadow-sm p-5 sm:p-7 space-y-6 animate-fadeIn">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700">
-        <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-xl bg-[#881337] text-white font-extrabold text-base flex items-center justify-center shrink-0 num-en">2</div>
-          <div>
-            <h2 id="formSectionTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">استمارة التسجيل الذاتي</h2>
-            <p id="formSectionSubtitle" class="text-xs sm:text-sm text-slate-500">يرجى تعبئة كافة الحقول المطلوبة بدقة</p>
-          </div>
+    <section id="step2Card" class="hidden pt-6 space-y-5 animate-fadeIn">
+      <div class="flex items-center justify-between gap-2 pb-3.5 sheet-divider">
+        <div class="min-w-0">
+          <h2 id="formSectionTitle" class="text-lg font-extrabold text-slate-900 truncate">استمارة التسجيل الذاتي</h2>
+          <p id="formSectionSubtitle" class="text-xs text-slate-500 truncate">يرجى تعبئة كافة الحقول المطلوبة بدقة</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="requestTypeBadge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-[#881337] dark:text-rose-200 border border-rose-200 dark:border-rose-800">تسجيل جديد</span>
-          <button type="button" data-action="back-to-step1" class="btn-outline !min-h-[44px] !px-3.5 !text-xs border-rose-300 text-[#881337]">
-            → رجوع لتغيير رقم الهوية
+        <div class="flex items-center gap-2 flex-nowrap shrink-0">
+          <span id="requestTypeBadge" class="hidden sm:inline-block text-xs font-bold text-[#881337] dark:text-rose-300">تسجيل جديد</span>
+          <button type="button" data-action="back-to-step1" class="btn-outline !h-9 !px-3 !text-xs border-rose-300 text-[#881337]">
+            → رجوع
           </button>
         </div>
       </div>
 
-      <form id="citizenRegistrationForm" class="space-y-5 text-right">
+      <form id="citizenRegistrationForm" class="space-y-4 text-right">
         <input type="hidden" id="formRequestType" value="new">
 
-        <!-- 1. رقم الهوية (Locked 9 digits) -->
+        <!-- 1. رقم الهوية -->
         <div>
-          <label for="regNationalId" class="app-label">1. رقم الهوية (مقفل - 9 أرقام) *</label>
-          <input type="text" id="regNationalId" readonly class="app-input num-en font-extrabold tracking-wider text-base">
+          <label for="regNationalId" class="app-label">1. رقم الهوية (9 أرقام) *</label>
+          <input type="text" id="regNationalId" readonly class="app-input num-en font-extrabold tracking-wider">
         </div>
 
-        <!-- 2. الاسم الرباعي الكامل (Required) -->
+        <!-- 2. الاسم الرباعي الكامل -->
         <div>
           <label for="regFullName" class="app-label">2. الاسم الرباعي الكامل *</label>
           <input type="text" id="regFullName" required placeholder="الاسم الأول + اسم الأب + اسم الجد + اسم العائلة" class="app-input">
         </div>
 
-        <!-- 3. تاريخ الميلاد (3 separate dropdowns: Day 01-31, Month 01-12 Arabic names, Year 1930-2026) -->
+        <!-- 3. تاريخ الميلاد -->
         <div>
           <label class="app-label">3. تاريخ الميلاد *</label>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <select id="regDobDay" required aria-label="اليوم" class="app-input !px-2.5 num-en"></select>
-            </div>
-            <div>
-              <select id="regDobMonth" required aria-label="الشهر" class="app-input !px-2.5"></select>
-            </div>
-            <div>
-              <select id="regDobYear" required aria-label="السنة" class="app-input !px-2.5 num-en"></select>
-            </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="regDobDay" required aria-label="اليوم" class="app-input !px-2 num-en"></select>
+            <select id="regDobMonth" required aria-label="الشهر" class="app-input !px-2"></select>
+            <select id="regDobYear" required aria-label="السنة" class="app-input !px-2 num-en"></select>
           </div>
         </div>
 
         <!-- 4. رقم الهاتف الأساسي & 5. رقم الواتساب -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label for="regPhone" class="app-label">4. رقم الهاتف الأساسي *</label>
             <input type="tel" id="regPhone" inputmode="numeric" maxlength="10" required placeholder="0599123456" class="app-input num-en">
-            <p class="text-xs text-slate-500 mt-1.5">مثال: <span class="num-en font-bold">0599123456</span> — يرجى كتابة الصفر في البداية</p>
+            <p class="text-xs text-slate-500 mt-1">مثال: <span class="num-en font-bold">0599123456</span> — يرجى كتابة الصفر في البداية</p>
           </div>
 
           <div>
             <label for="regWhatsapp" class="app-label">5. رقم الواتساب</label>
             <input type="tel" id="regWhatsapp" inputmode="numeric" maxlength="10" placeholder="0599123456" class="app-input num-en">
-            <p class="text-xs text-slate-500 mt-1.5">مثال: <span class="num-en font-bold">0599123456</span> — يرجى كتابة الصفر في البداية</p>
+            <p class="text-xs text-slate-500 mt-1">مثال: <span class="num-en font-bold">0599123456</span> — يرجى كتابة الصفر في البداية</p>
           </div>
         </div>
 
@@ -617,42 +571,37 @@
           </select>
         </div>
 
-        <!-- Spouse Section (Revealed when متزوج/متزوجة is selected) -->
-        <div id="spouseSection" class="hidden sub-surface p-4 sm:p-5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-4 animate-fadeIn">
-          <div class="flex items-center gap-2 text-rose-950 font-extrabold text-sm">
-            <svg class="w-5 h-5 text-[#881337] dark:text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span>بيانات الزوج / الزوجة</span>
-          </div>
+        <!-- Spouse Section (Flat Divider Section) -->
+        <div id="spouseSection" class="hidden py-4 my-2 border-y border-[var(--divider)] space-y-3.5 animate-fadeIn">
+          <h3 class="text-sm font-extrabold text-[#881337] dark:text-rose-300">بيانات الزوج / الزوجة</h3>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="spouseName" class="app-label">اسم الزوج/الزوجة الرباعي *</label>
               <input type="text" id="spouseName" placeholder="الاسم الرباعي للزوج أو الزوجة" class="app-input">
             </div>
             <div>
               <label for="spouseId" class="app-label">رقم هوية الزوج/الزوجة (9 أرقام) *</label>
-              <div>
-                <input type="text" id="spouseId" inputmode="numeric" maxlength="9" placeholder="9 أرقام" class="app-input num-en">
-                <span id="spouseIdStatusBadge" class="hidden text-xs font-bold mt-1.5 block"></span>
-              </div>
+              <input type="text" id="spouseId" inputmode="numeric" maxlength="9" placeholder="9 أرقام" class="app-input num-en">
+              <span id="spouseIdStatusBadge" class="hidden text-xs font-bold mt-1 block"></span>
             </div>
           </div>
 
           <div>
             <label class="app-label">تاريخ ميلاد الزوج/الزوجة *</label>
             <div class="grid grid-cols-3 gap-2">
-              <select id="spouseDobDay" aria-label="يوم ميلاد الزوج" class="app-input !px-2.5 num-en"></select>
-              <select id="spouseDobMonth" aria-label="شهر ميلاد الزوج" class="app-input !px-2.5"></select>
-              <select id="spouseDobYear" aria-label="سنة ميلاد الزوج" class="app-input !px-2.5 num-en"></select>
+              <select id="spouseDobDay" aria-label="يوم ميلاد الزوج" class="app-input !px-2 num-en"></select>
+              <select id="spouseDobMonth" aria-label="شهر ميلاد الزوج" class="app-input !px-2"></select>
+              <select id="spouseDobYear" aria-label="سنة ميلاد الزوج" class="app-input !px-2 num-en"></select>
             </div>
           </div>
         </div>
 
         <!-- 7. عدد أفراد الأسرة + Repeating Dependents Rows -->
-        <div class="space-y-3.5">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="space-y-3">
+          <div class="flex items-end gap-2.5">
             <div class="flex-1">
-              <label for="regFamilySize" class="app-label">7. عدد أفراد الأسرة الكلي (شاملاً رب الأسرة والزوج/ة والأبناء) *</label>
+              <label for="regFamilySize" class="app-label">7. عدد أفراد الأسرة الكلي *</label>
               <input type="number" id="regFamilySize" min="1" max="30" required placeholder="مثال: 5" class="app-input num-en font-bold">
             </div>
             <button type="button" id="addDependentBtn" class="btn-outline border-[#881337] text-[#881337] shrink-0">
@@ -660,73 +609,68 @@
             </button>
           </div>
 
-          <div id="dependentsWrapper" class="hidden sub-surface space-y-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="dependentsWrapper" class="hidden pt-3 border-t border-[var(--divider)] space-y-3">
+            <div class="flex items-center justify-between">
               <h4 class="text-sm font-extrabold text-slate-800">بيانات الأبناء / المعالين (<span id="dependentsCountBadge" class="num-en text-[#881337] dark:text-rose-300">0</span>)</h4>
-              <span class="text-xs text-slate-500">يتم التحقق من عدم تكرار رقم الهوية تلقائياً</span>
             </div>
-            <div id="dependentsContainer" class="space-y-3.5"></div>
+            <div id="dependentsContainer" class="divide-y divide-[var(--divider)]"></div>
           </div>
         </div>
 
         <!-- 8. الوضع الصحي -->
-        <div class="space-y-3">
+        <div class="space-y-2.5">
           <label class="app-label">8. الوضع الصحي *</label>
-          <div class="grid grid-cols-2 gap-3">
-            <label class="sub-surface cursor-pointer flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#881337] transition min-h-[52px]">
-              <input type="radio" name="healthStatusRadio" value="سليم" checked class="w-5 h-5 accent-[#881337]">
-              <span class="text-sm sm:text-base font-bold text-slate-800">سليم</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 h-[42px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[#881337]">
+              <input type="radio" name="healthStatusRadio" value="سليم" checked class="w-4 h-4 accent-[#881337]">
+              <span class="text-sm font-bold text-slate-800">سليم</span>
             </label>
-            <label class="sub-surface cursor-pointer flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#881337] transition min-h-[52px]">
-              <input type="radio" name="healthStatusRadio" value="مريض / ذو إعاقة" class="w-5 h-5 accent-[#881337]">
-              <span class="text-sm sm:text-base font-bold text-slate-800">مريض / ذو إعاقة</span>
+            <label class="cursor-pointer flex items-center gap-2.5 px-3.5 h-[42px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[#881337]">
+              <input type="radio" name="healthStatusRadio" value="مريض / ذو إعاقة" class="w-4 h-4 accent-[#881337]">
+              <span class="text-sm font-bold text-slate-800">مريض / ذو إعاقة</span>
             </label>
           </div>
 
-          <div id="healthDetailsWrap" class="hidden animate-fadeIn">
+          <div id="healthDetailsWrap" class="hidden pt-1 animate-fadeIn">
             <label for="regHealthDetails" class="app-label text-[#881337]">اكتب المشكلة الصحية أو المرض *</label>
             <input type="text" id="regHealthDetails" placeholder="يرجى توضيح المرض المزمن أو نوع الإعاقة..." class="app-input border-rose-300">
           </div>
         </div>
 
-        <!-- 9. ملاحظات إضافية (Optional) -->
+        <!-- 9. ملاحظات إضافية -->
         <div>
           <label for="regNotes" class="app-label">9. ملاحظات إضافية (اختياري)</label>
           <textarea id="regNotes" rows="2" placeholder="أي معلومات إضافية حول وضع السكن أو الدخل أو احتياجات الأسرة..." class="app-input"></textarea>
         </div>
 
-        <!-- 10. العنوان بالتفصيل (Last field in the form, required) -->
+        <!-- 10. العنوان بالتفصيل -->
         <div>
           <label for="regAddress" class="app-label">10. العنوان بالتفصيل *</label>
           <input type="text" id="regAddress" required placeholder="المحافظة / المدينة / الحي / اسم الشارع / أقرب معلم بارز" class="app-input">
         </div>
 
-        <div id="formValidationAlert" class="hidden p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 text-rose-900 text-sm font-bold"></div>
+        <div id="formValidationAlert" class="hidden py-2 text-rose-700 text-sm font-bold"></div>
 
-        <div class="pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <button type="button" data-action="back-to-step1" class="btn-outline w-full sm:w-auto border-slate-300 text-slate-700">
-            → رجوع لتغيير رقم الهوية
-          </button>
-          <button type="submit" id="submitRegistrationBtn" class="btn-maroon w-full sm:w-auto sm:min-w-[240px]">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <div class="pt-4 border-t border-[var(--divider)] flex items-center gap-2.5 flex-nowrap">
+          <button type="submit" id="submitRegistrationBtn" class="btn-maroon flex-1">
             <span id="submitBtnText">إرسال طلب التسجيل</span>
+          </button>
+          <button type="button" data-action="back-to-step1" class="btn-outline shrink-0">
+            → رجوع
           </button>
         </div>
       </form>
     </section>
 
-    <!-- STEP 3: SUCCESS CONFIRMATION CARD -->
-    <section id="step3SuccessCard" class="hidden card-panel bg-white rounded-2xl border border-emerald-300 border-t-4 border-t-emerald-600 shadow-md p-6 sm:p-8 text-center space-y-5 animate-fadeIn">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
-        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      </div>
-      <div class="space-y-2">
-        <h2 id="successTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">تم استلام طلبك بنجاح!</h2>
+    <!-- STEP 3: SUCCESS CONFIRMATION -->
+    <section id="step3SuccessCard" class="hidden py-10 text-center space-y-4 animate-fadeIn">
+      <div class="space-y-1.5">
+        <h2 id="successTitle" class="text-xl font-extrabold text-emerald-700">تم استلام طلبك بنجاح!</h2>
         <p id="successBody" class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
           تم تسجيل بياناتك في قائمة المراجعة لدى منصة التمكين المجتمعي. سيتم تدقيق الطلب واعتماده من قبل الفريق المختص.
         </p>
       </div>
-      <div class="sub-surface inline-block px-5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
+      <div class="py-2 text-sm text-slate-700">
         رقم الهوية المسجل: <strong id="successNidText" class="num-en text-[#881337] dark:text-rose-300"></strong>
       </div>
       <div class="pt-2">
@@ -736,8 +680,37 @@
 
   </main>
 
+  <!-- QR Code Modal -->
+  <div id="qrCodeModal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[var(--bg)] rounded-2xl border border-[var(--border)] w-full max-w-sm overflow-hidden animate-fadeIn">
+      <div class="px-4 py-3 sheet-divider flex items-center justify-between gap-2">
+        <h3 class="text-base font-extrabold text-slate-900">باركود بوابة التسجيل</h3>
+        <button type="button" id="closeQrModalXBtn" aria-label="إغلاق" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800">✕</button>
+      </div>
+
+      <div class="p-5 text-center space-y-4">
+        <p class="text-sm font-extrabold text-[#881337] dark:text-rose-300">امسح الباركود لفتح بوابة التسجيل</p>
+
+        <div class="inline-flex items-center justify-center p-3.5 bg-white rounded-xl border border-slate-200 mx-auto">
+          <div id="qrCodeCanvasBox" class="w-[210px] h-[210px] flex items-center justify-center bg-white"></div>
+        </div>
+
+        <div class="text-xs text-slate-600 num-en break-all select-all">
+          https://jalalhmd002-collab.github.io/mwaten/
+        </div>
+
+        <div class="pt-1 flex items-center gap-2 flex-nowrap">
+          <button type="button" id="copyPortalUrlBtn" class="btn-maroon flex-1">
+            <span id="copyPortalUrlText">نسخ الرابط</span>
+          </button>
+          <button type="button" id="closeQrModalBtn" class="btn-outline shrink-0">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="card-panel fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden bg-white text-slate-900 border border-slate-200 border-t-4 border-t-[#881337] text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden bg-[var(--bg)] text-slate-900 border border-[var(--border)] text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
     <span id="toastIcon">✓</span>
     <span id="toastMsg"></span>
   </div>
@@ -749,8 +722,8 @@
       // Inherited Supabase Credentials from Parent Application
       const SUPABASE_URL = 'https://gpkxanlxqzeczqfsjuee.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_XBPTuhX4qA_o2GcC16S06g_jKZqF0EJ';
-
-      // Testing Mode Flag (Set to true in production to enforce 5 submissions/hour per device)
+      const OFFICIAL_PORTAL_URL = 'https://jalalhmd002-collab.github.io/mwaten/';
+      const WHATSAPP_SHARE_MESSAGE = `بوابة التسجيل الذاتي وتحديث بيانات الأسر - منصة التمكين المجتمعي:\n${OFFICIAL_PORTAL_URL}`;
       const ENABLE_RATE_LIMIT = false;
       const RATE_LIMIT_KEY = 'tamkeen_self_reg_submissions_v1';
       const RATE_LIMIT_MAX = 5;
@@ -818,7 +791,7 @@
         const icon = document.getElementById('toastIcon');
         icon.textContent = isSuccess ? '✓' : '✕';
         icon.className = isSuccess ? 'text-emerald-600 font-extrabold' : 'text-rose-700 font-extrabold';
-        toast.className = `card-panel fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-white border border-slate-200 border-t-4 text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 ${isSuccess ? 'border-t-emerald-600 text-slate-900' : 'border-t-[#881337] text-rose-900'}`;
+        toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-[var(--bg)] border border-[var(--border)] text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 ${isSuccess ? 'text-slate-900' : 'text-rose-800'}`;
         if (regState.toastTimer) clearTimeout(regState.toastTimer);
         regState.toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
       }
@@ -927,7 +900,7 @@
         const txtEl = document.getElementById('quotaStatusText');
         if (!txtEl) return;
         if (!ENABLE_RATE_LIMIT) {
-          txtEl.innerHTML = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 border border-emerald-200 dark:border-emerald-800 text-xs">وضع التجربة مفتوح</span>`;
+          txtEl.textContent = '';
           return;
         }
         const status = checkRateLimitStatus();
@@ -1174,17 +1147,17 @@
         const container = document.getElementById('dependentsContainer');
 
         const row = document.createElement('div');
-        row.className = 'dependent-row card-panel p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-3 animate-fadeIn';
+        row.className = 'dependent-row py-3.5 first:pt-1 space-y-2.5 animate-fadeIn';
         row.dataset.rowIdx = String(idx);
 
         row.innerHTML = `
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
-            <span class="text-sm font-extrabold text-[#881337] dark:text-rose-300">فرد / معال #<span class="dep-seq num-en">${container.children.length + 1}</span></span>
-            <button type="button" class="remove-dep-btn inline-flex items-center justify-center min-w-[38px] min-h-[38px] text-sm font-bold text-rose-700 hover:text-rose-900 px-3 py-1 rounded-xl border border-rose-200 bg-rose-50/70 dark:bg-rose-950/50" title="حذف الفرد">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#881337] dark:text-rose-300">فرد / معال #<span class="dep-seq num-en">${container.children.length + 1}</span></span>
+            <button type="button" class="remove-dep-btn inline-flex items-center justify-center w-8 h-8 text-sm font-bold text-rose-700 hover:text-rose-900 rounded-lg border border-rose-200 dark:border-rose-800" title="حذف الفرد">
               <span>-</span>
             </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="app-label">الاسم الكامل *</label>
               <input type="text" class="dep-name app-input" required placeholder="الاسم الرباعي">
@@ -1680,6 +1653,88 @@
         });
       }
 
+      // ---------- QR Code & Share Modal Handler ----------
+      function initShareAndQrModal() {
+        const waBtn = document.getElementById('whatsappShareBtn');
+        if (waBtn) {
+          waBtn.href = `https://wa.me/?text=${encodeURIComponent(WHATSAPP_SHARE_MESSAGE)}`;
+        }
+
+        const qrModal = document.getElementById('qrCodeModal');
+        const qrBox = document.getElementById('qrCodeCanvasBox');
+        let qrRendered = false;
+
+        function openQrModal() {
+          if (!qrRendered && qrBox) {
+            qrBox.innerHTML = '';
+            if (typeof window.QRCode !== 'undefined') {
+              new window.QRCode(qrBox, {
+                text: OFFICIAL_PORTAL_URL,
+                width: 220,
+                height: 220,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff',
+                correctLevel: window.QRCode.CorrectLevel.M
+              });
+              qrRendered = true;
+            } else {
+              qrBox.innerHTML = '<span class="text-xs text-slate-600">جارٍ تحميل الباركود...</span>';
+            }
+          }
+          qrModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeQrModal() {
+          qrModal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+
+        document.getElementById('openQrModalBtn')?.addEventListener('click', openQrModal);
+        document.getElementById('closeQrModalBtn')?.addEventListener('click', closeQrModal);
+        document.getElementById('closeQrModalXBtn')?.addEventListener('click', closeQrModal);
+        qrModal?.addEventListener('click', (e) => {
+          if (e.target === qrModal) closeQrModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && qrModal && !qrModal.classList.contains('hidden')) {
+            closeQrModal();
+          }
+        });
+
+        const copyBtn = document.getElementById('copyPortalUrlBtn');
+        const copyTxt = document.getElementById('copyPortalUrlText');
+        let copyResetTimer = null;
+
+        copyBtn?.addEventListener('click', () => {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = OFFICIAL_PORTAL_URL;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, OFFICIAL_PORTAL_URL.length);
+          let copied = false;
+          try {
+            copied = document.execCommand('copy');
+          } catch (err) {
+            copied = false;
+          }
+          document.body.removeChild(tempInput);
+
+          if (copied) {
+            copyTxt.textContent = 'تم نسخ الرابط ✓';
+            showToast('تم نسخ الرابط ✓');
+            if (copyResetTimer) clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(() => {
+              copyTxt.textContent = 'نسخ الرابط';
+            }, 2500);
+          } else {
+            showToast('يرجى نسخ الرابط يدوياً من الصندوق أعلاه', false);
+          }
+        });
+      }
+
       // ---------- Initialization ----------
       window.addEventListener('DOMContentLoaded', () => {
         populateDateDropdowns(
@@ -1833,23 +1888,9 @@
           if (typeof window.__toggleRegTheme === 'function') window.__toggleRegTheme();
         });
 
-        const updateNet = () => {
-          const dot = document.getElementById('netDot');
-          const txt = document.getElementById('netText');
-          if (navigator.onLine) {
-            dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-            txt.textContent = 'متصل';
-          } else {
-            dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-            txt.textContent = 'غير متصل';
-          }
-        };
-        window.addEventListener('online', updateNet);
-        window.addEventListener('offline', updateNet);
-        updateNet();
-
         updateQuotaUI();
         initPwaPromptButtons();
+        initShareAndQrModal();
       });
     })();
   </script>
