@@ -5,21 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>التسجيل الذاتي للمواطنين - منصة التمكين المجتمعي</title>
 
-  <!-- PWA & Mobile Native Meta Tags -->
   <meta name="theme-color" content="#881337">
-  <meta name="background-color" content="#f8fafc">
-  <meta name="application-name" content="التمكين المجتمعي - التسجيل">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="تسجيل التمكين">
   <link id="pwaFavicon" rel="icon" type="image/png">
   <link id="pwaAppleTouchIcon" rel="apple-touch-icon" sizes="512x512">
-  <link id="pwaManifestLink" rel="manifest">
 
-  <!-- Unified Brand Icon (SVG -> Canvas PNG 192 & 512), Dynamic Manifest & Service Worker -->
+  <!-- Unified Brand Icon (SVG -> Canvas PNG 192 & 512, without Manifest or Service Worker) -->
   <script>
-    (function initTamkeenRegisterPWA() {
+    (function initTamkeenBrandIcons() {
       const BRAND_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
         <defs>
           <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -83,76 +75,7 @@
       ]).then(([icon192, icon512]) => {
         if (favEl) favEl.href = icon192;
         if (appleEl) appleEl.href = icon512;
-
-        const manifestObj = {
-          name: 'منصة التمكين المجتمعي - بوابة تسجيل المواطنين',
-          short_name: 'تسجيل التمكين',
-          description: 'بوابة التسجيل الذاتي للمواطنين والأسر - منصة التمكين المجتمعي',
-          start_url: '.',
-          scope: '.',
-          display: 'standalone',
-          orientation: 'portrait',
-          dir: 'rtl',
-          lang: 'ar',
-          theme_color: '#881337',
-          background_color: '#f8fafc',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-
-        try {
-          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          const manifestUrl = URL.createObjectURL(manifestBlob);
-          const manifestLink = document.getElementById('pwaManifestLink');
-          if (manifestLink) manifestLink.href = manifestUrl;
-        } catch (e) {}
       });
-
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-        const swCode = `
-          const CACHE_NAME = 'tamkeen-register-pwa-v2';
-          const SHELL_URLS = [
-            './',
-            'https://cdn.tailwindcss.com/3.4.17',
-            'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js',
-            'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&display=swap'
-          ];
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => Promise.allSettled(SHELL_URLS.map((u) => cache.add(u).catch(() => null))))
-            );
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
-            );
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET' || event.request.url.includes('supabase.co')) return;
-            event.respondWith(
-              caches.match(event.request).then((cached) => {
-                const net = fetch(event.request).then((res) => {
-                  if (res && res.status === 200) {
-                    const clone = res.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
-                  }
-                  return res;
-                }).catch(() => cached);
-                return cached || net;
-              })
-            );
-          });
-        `;
-        window.addEventListener('load', () => {
-          try {
-            const swBlob = new Blob([swCode], { type: 'application/javascript' });
-            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-          } catch (e) {}
-        });
-      }
     })();
   </script>
 
@@ -404,31 +327,19 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate">بوابة التسجيل الذاتي وتحديث بيانات الأسر</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
-        <button type="button" id="pwaInstallBtn" class="hidden inline-flex items-center justify-center h-9 px-2.5 rounded-lg border border-[#881337] dark:border-rose-400 text-[#881337] dark:text-rose-200 text-xs font-bold whitespace-nowrap">
-          <span>تثبيت</span>
-        </button>
-      </div>
     </div>
   </header>
 
-  <!-- Minimal PWA Install Strip -->
-  <div id="pwaBanner" class="hidden max-w-2xl mx-auto px-4 pt-3 w-full animate-fadeIn">
-    <div class="sheet-divider pb-3 flex items-center justify-between gap-2 text-xs">
-      <div>
-        <span class="font-bold text-slate-900">تثبيت بوابة التسجيل على هاتفك</span>
-        <span id="pwaIosHint" class="hidden block text-slate-600 mt-0.5">اضغط مشاركة (Share) ثم إضافة إلى الشاشة الرئيسية.</span>
-      </div>
-      <div class="flex items-center gap-2 flex-nowrap shrink-0">
-        <button type="button" id="pwaBannerDoInstall" class="btn-maroon !h-9 !px-3 !text-xs">تثبيت</button>
-        <button type="button" id="pwaBannerDismiss" class="btn-outline !h-9 !px-2.5 !text-xs">لاحقاً</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Main Flat Sheet Container -->
   <main class="max-w-2xl mx-auto px-4 py-6 flex-1 w-full">
+
+    <!-- Automatic Campaign Header Banner (Bound to ?m=...) -->
+    <div id="campaignHeaderBanner" class="hidden pb-5 mb-5 sheet-divider space-y-1 animate-fadeIn">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="campaignRegionBadge" class="hidden text-xs font-extrabold text-[#881337] dark:text-rose-300"></span>
+      </div>
+      <h2 id="campaignTitleHeading" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h2>
+    </div>
 
     <!-- STEP 1: NATIONAL ID GATE -->
     <section id="step1Card" class="pb-6 sheet-divider space-y-4">
@@ -530,6 +441,11 @@
             → رجوع
           </button>
         </div>
+      </div>
+
+      <!-- Cross-Manager Auto-Fill Notice Banner -->
+      <div id="crossManagerBanner" class="hidden py-2.5 px-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 text-sm font-bold leading-relaxed animate-fadeIn">
+        أهلاً بك، بياناتك محفوظة مسبقاً في النظام — راجع بياناتك واضغط إرسال للتسجيل في هذه الحملة
       </div>
 
       <form id="citizenRegistrationForm" class="space-y-4 text-right">
@@ -702,7 +618,7 @@
           <div id="qrCodeCanvasBox" class="w-[220px] h-[220px] flex items-center justify-center bg-white"></div>
         </div>
 
-        <div class="text-xs text-slate-600 num-en break-all select-all">
+        <div id="qrPortalUrlDisplay" class="text-xs text-slate-600 num-en break-all select-all">
           https://jalalhmd002-collab.github.io/mwaten/
         </div>
 
@@ -735,7 +651,12 @@
       // Inherited Supabase Credentials from Parent Application
       const SUPABASE_URL = 'https://gpkxanlxqzeczqfsjuee.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_XBPTuhX4qA_o2GcC16S06g_jKZqF0EJ';
-      const OFFICIAL_PORTAL_URL = 'https://jalalhmd002-collab.github.io/mwaten/';
+      const urlParams = new URLSearchParams(window.location.search);
+      const ACTIVE_MANAGER_ID = (urlParams.get('m') || 'main').trim() || 'main';
+      const BASE_PORTAL_URL = 'https://jalalhmd002-collab.github.io/mwaten/';
+      const OFFICIAL_PORTAL_URL = ACTIVE_MANAGER_ID !== 'main'
+        ? `${BASE_PORTAL_URL}?m=${encodeURIComponent(ACTIVE_MANAGER_ID)}`
+        : BASE_PORTAL_URL;
       const WHATSAPP_SHARE_MESSAGE = `بوابة التسجيل الذاتي وتحديث بيانات الأسر - منصة التمكين المجتمعي:\n${OFFICIAL_PORTAL_URL}`;
       const ENABLE_RATE_LIMIT = false;
       const RATE_LIMIT_KEY = 'tamkeen_self_reg_submissions_v1';
@@ -747,24 +668,11 @@
             auth: { persistSession: false, autoRefreshToken: false }
           })
         : null;
-
-      // Arabic Months (01-12)
-      const ARABIC_MONTHS = [
-        { val: '01', label: '01 - يناير' },
-        { val: '02', label: '02 - فبراير' },
-        { val: '03', label: '03 - مارس' },
-        { val: '04', label: '04 - أبريل' },
-        { val: '05', label: '05 - مايو' },
-        { val: '06', label: '06 - يونيو' },
-        { val: '07', label: '07 - يوليو' },
-        { val: '08', label: '08 - أغسطس' },
-        { val: '09', label: '09 - سبتمبر' },
-        { val: '10', label: '10 - أكتوبر' },
-        { val: '11', label: '11 - نوفمبر' },
-        { val: '12', label: '12 - ديسمبر' }
-      ];
-
+// ... existing code ... -->
       const regState = {
+        managerId: ACTIVE_MANAGER_ID,
+        campaignTitle: '',
+        regionName: '',
         verifiedNid: '',
         requestType: 'new', // 'new' | 'update'
         spouseIdValid: true,
@@ -773,170 +681,62 @@
         toastTimer: null
       };
 
-      // ---------- Helpers ----------
-      function toEnDigits(str) {
-        if (str === null || str === undefined) return '';
-        return String(str)
-          .replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
-          .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
-      }
-
-      function cleanDigits(str) {
-        return toEnDigits(str).replace(/\D/g, '');
-      }
-
-      function isValidNationalID(id) {
-        const clean = cleanDigits(id).trim();
-        if (clean.length !== 9) return false;
-        if (new Set(clean.split('')).size <= 1) return false;
-        let sum = 0;
-        for (let i = 0; i < 9; i++) {
-          let num = Number(clean[i]) * (i % 2 === 0 ? 1 : 2);
-          if (num > 9) num -= 9;
-          sum += num;
-        }
-        return sum % 10 === 0;
-      }
-
-      function showToast(msg, isSuccess = true) {
-        const toast = document.getElementById('toast');
-        document.getElementById('toastMsg').textContent = toEnDigits(msg);
-        const icon = document.getElementById('toastIcon');
-        icon.textContent = isSuccess ? '✓' : '✕';
-        icon.className = isSuccess ? 'text-emerald-600 font-extrabold' : 'text-rose-700 font-extrabold';
-        toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-[var(--bg)] border border-[var(--border)] text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 ${isSuccess ? 'text-slate-900' : 'text-rose-800'}`;
-        if (regState.toastTimer) clearTimeout(regState.toastTimer);
-        regState.toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
-      }
-
-      function formatDateYYYYMMDD(isoStr) {
-        if (!isoStr) return 'غير محدد';
+      // ---------- Load Regional Manager Campaign Workspace ----------
+      async function loadManagerWorkspace() {
+        if (!sbClient) return;
         try {
-          const raw = String(isoStr).trim();
-          if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-            return toEnDigits(raw.slice(0, 10));
+          const { data, error } = await sbClient
+            .from('manager_workspaces')
+            .select('manager_id, campaign_title, region_name')
+            .eq('manager_id', regState.managerId)
+            .maybeSingle();
+
+          if (error || !data) return;
+
+          regState.campaignTitle = (data.campaign_title || '').trim();
+          regState.regionName = (data.region_name || '').trim();
+
+          const bannerEl = document.getElementById('campaignHeaderBanner');
+          const titleEl = document.getElementById('campaignTitleHeading');
+          const regionEl = document.getElementById('campaignRegionBadge');
+
+          if (regState.campaignTitle || regState.regionName) {
+            if (titleEl) {
+              titleEl.textContent = regState.campaignTitle || `حملة التسجيل - ${regState.regionName}`;
+            }
+            if (regionEl && regState.regionName) {
+              regionEl.textContent = `المنطقة: ${regState.regionName}`;
+              regionEl.classList.remove('hidden');
+            }
+            bannerEl?.classList.remove('hidden');
+            if (regState.campaignTitle) {
+              document.title = `${regState.campaignTitle} - منصة التمكين المجتمعي`;
+            }
           }
-          const d = new Date(raw);
-          if (isNaN(d.getTime())) return toEnDigits(raw.slice(0, 10));
-          const y = d.getFullYear();
-          const m = String(d.getMonth() + 1).padStart(2, '0');
-          const day = String(d.getDate()).padStart(2, '0');
-          return `${y}-${m}-${day}`;
-        } catch (e) {
-          return toEnDigits(String(isoStr).slice(0, 10));
+        } catch (err) {
+          console.warn('Unable to load manager workspace:', err);
         }
       }
 
-      // ---------- Populate Date Dropdowns (Day 01-31, Month 01-12, Year 1930-2026) ----------
-      function populateDateDropdowns(dayEl, monthEl, yearEl) {
-        if (!dayEl || !monthEl || !yearEl) return;
-        let dayOpts = '<option value="">اليوم</option>';
-        for (let d = 1; d <= 31; d++) {
-          const v = String(d).padStart(2, '0');
-          dayOpts += `<option value="${v}">${v}</option>`;
-        }
-        dayEl.innerHTML = dayOpts;
-
-        let monthOpts = '<option value="">الشهر</option>';
-        ARABIC_MONTHS.forEach(m => {
-          monthOpts += `<option value="${m.val}">${m.label}</option>`;
-        });
-        monthEl.innerHTML = monthOpts;
-
-        let yearOpts = '<option value="">السنة</option>';
-        for (let y = 2026; y >= 1930; y--) {
-          yearOpts += `<option value="${y}">${y}</option>`;
-        }
-        yearEl.innerHTML = yearOpts;
-      }
-
-      function getComposedDate(dayEl, monthEl, yearEl) {
-        const d = dayEl ? dayEl.value : '';
-        const m = monthEl ? monthEl.value : '';
-        const y = yearEl ? yearEl.value : '';
-        if (!d || !m || !y) return '';
-        return `${y}-${m}-${d}`;
-      }
-
-      function setDateDropdowns(dayEl, monthEl, yearEl, dateStr) {
-        if (!dayEl || !monthEl || !yearEl || !dateStr) return;
-        const clean = toEnDigits(String(dateStr)).trim();
-        const match = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-        if (!match) return;
-        const [, y, m, d] = match;
-        yearEl.value = y;
-        monthEl.value = m.padStart(2, '0');
-        dayEl.value = d.padStart(2, '0');
-      }
-
-      // ---------- Anti-Spam Rate Limiter (Controlled by ENABLE_RATE_LIMIT) ----------
-      function getRecentSubmissions() {
-        try {
-          const raw = localStorage.getItem(RATE_LIMIT_KEY);
-          const list = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(list)) return [];
-          const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
-          const valid = list.filter(ts => typeof ts === 'number' && ts > cutoff);
-          localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(valid));
-          return valid;
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function recordSubmissionTimestamp() {
-        if (!ENABLE_RATE_LIMIT) return;
-        try {
-          const list = getRecentSubmissions();
-          list.push(Date.now());
-          localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(list));
-          updateQuotaUI();
-        } catch (e) {}
-      }
-
-      function checkRateLimitStatus() {
-        if (!ENABLE_RATE_LIMIT) {
-          return { allowed: true, remaining: RATE_LIMIT_MAX, waitMinutes: 0 };
-        }
-        const recent = getRecentSubmissions();
-        const remaining = Math.max(0, RATE_LIMIT_MAX - recent.length);
-        if (remaining > 0) {
-          return { allowed: true, remaining, waitMinutes: 0 };
-        }
-        const oldest = Math.min(...recent);
-        const msLeft = Math.max(1000, (oldest + RATE_LIMIT_WINDOW_MS) - Date.now());
-        const waitMinutes = Math.ceil(msLeft / 60000);
-        return { allowed: false, remaining: 0, waitMinutes };
-      }
-
-      function updateQuotaUI() {
-        const txtEl = document.getElementById('quotaStatusText');
-        if (!txtEl) return;
-        if (!ENABLE_RATE_LIMIT) {
-          txtEl.textContent = '';
-          return;
-        }
-        const status = checkRateLimitStatus();
-        if (status.allowed) {
-          txtEl.innerHTML = `الطلبات المتبقية لهذا الجهاز: <span class="text-[#881337] dark:text-rose-300 font-extrabold num-en">${status.remaining}</span> / <span class="num-en">${RATE_LIMIT_MAX}</span> في الساعة`;
-        } else {
-          txtEl.innerHTML = `<span class="text-rose-700 font-bold">تم بلوغ الحد الأقصى (5 طلبات/ساعة). يرجى الانتظار <span class="num-en">${status.waitMinutes}</span> دقيقة.</span>`;
-        }
-      }
-
+      // ---------- Helpers ----------
+// ... existing code ... -->
       // ---------- Supabase RPC Wrappers ----------
       async function rpcCheckCitizenId(nationalId) {
         const clean = cleanDigits(nationalId);
         if (!isValidNationalID(clean)) return { status: 'invalid', created_at: null };
-        if (regState.idCheckCache.has(clean)) {
-          return regState.idCheckCache.get(clean);
+        const cacheKey = `${regState.managerId}:${clean}`;
+        if (regState.idCheckCache.has(cacheKey)) {
+          return regState.idCheckCache.get(cacheKey);
         }
         if (!sbClient) throw new Error('تعذر الاتصال بخادم قاعدة البيانات');
-        const { data, error } = await sbClient.rpc('check_citizen_id', { p_national_id: clean });
+        const { data, error } = await sbClient.rpc('check_citizen_id_v3', {
+          p_national_id: clean,
+          p_manager_id: regState.managerId
+        });
         if (error) throw error;
         const result = data || { status: 'new', created_at: null };
         if (result.status !== 'new') {
-          regState.idCheckCache.set(clean, result);
+          regState.idCheckCache.set(cacheKey, result);
         }
         return result;
       }
@@ -962,6 +762,7 @@
         document.getElementById('citizenRegistrationForm').reset();
         document.getElementById('regNationalId').value = '';
         document.getElementById('formRequestType').value = 'new';
+        document.getElementById('crossManagerBanner')?.classList.add('hidden');
         document.getElementById('spouseSection').classList.add('hidden');
         document.getElementById('spouseIdStatusBadge').classList.add('hidden');
         document.getElementById('healthDetailsWrap').classList.add('hidden');
@@ -997,7 +798,7 @@
         gateInput.focus();
       }
 
-      function unlockRegistrationForm(nationalId, requestType) {
+      function unlockRegistrationForm(nationalId, requestType, isCrossManager = false) {
         regState.verifiedNid = nationalId;
         regState.requestType = requestType;
 
@@ -1008,6 +809,9 @@
 
         document.getElementById('checkIdBtn').classList.add('hidden');
         document.getElementById('changeIdBtn').classList.remove('hidden');
+
+        const crossBanner = document.getElementById('crossManagerBanner');
+        if (crossBanner) crossBanner.classList.toggle('hidden', !isCrossManager);
 
         document.getElementById('regNationalId').value = nationalId;
         document.getElementById('formRequestType').value = requestType;
@@ -1065,9 +869,15 @@
           const status = res && res.status ? String(res.status).trim() : 'new';
 
           if (status === 'new') {
-            unlockRegistrationForm(nid, 'new');
+            unlockRegistrationForm(nid, 'new', false);
             showToast('رقم الهوية متاح للتسجيل، يرجى إكمال النموذج');
-          } else if (status === 'registered' || status === 'pending') {
+          } else if (status === 'exists_other_manager') {
+            unlockRegistrationForm(nid, 'new', true);
+            if (res.data) {
+              prefillRegistrationForm(res.data);
+            }
+            showToast('تم استرجاع بياناتك المحفوظة بنجاح! راجعها واضغط إرسال');
+          } else if (status === 'registered_here' || status === 'pending_here' || status === 'registered' || status === 'pending') {
             regState.verifiedNid = nid;
             document.getElementById('regCardNid').textContent = nid;
             document.getElementById('regCardDate').textContent = formatDateYYYYMMDD(res.created_at);
@@ -1075,7 +885,7 @@
             regCard.classList.remove('hidden');
             regCard.style.display = 'block';
             regCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else if (status === 'family_member') {
+          } else if (status === 'family_member_here' || status === 'family_member') {
             famCard.classList.remove('hidden');
             famCard.style.display = 'block';
             famCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1126,13 +936,13 @@
         badge.className = 'text-xs font-bold mt-1.5 block text-slate-500';
         try {
           const res = await rpcCheckCitizenId(nid);
-          if (res.status === 'new') {
+          if (res.status === 'new' || res.status === 'exists_other_manager') {
             badge.textContent = '✓ رقم الهوية صحيح ومتاح للإضافة';
             badge.className = 'text-xs font-bold mt-1.5 block text-emerald-700';
             regState.spouseIdValid = true;
             return true;
           } else {
-            badge.textContent = '✕ هذا الرقم مسجل مسبقاً في النظام، لا يمكن تكراره';
+            badge.textContent = '✕ هذا الرقم مسجل مسبقاً في هذه الحملة، لا يمكن تكراره';
             badge.className = 'text-xs font-bold mt-1.5 block text-rose-700';
             spouseInput.classList.add('!border-rose-500', '!bg-rose-50/40', 'dark:!bg-rose-950/30');
             regState.spouseIdValid = false;
@@ -1210,7 +1020,7 @@
             memberData.dob || memberData.birth_date || ''
           );
           if (preNid.length === 9) {
-            regState.idCheckCache.set(preNid, { status: 'new', created_at: null });
+            regState.idCheckCache.set(`${regState.managerId}:${preNid}`, { status: 'new', created_at: null });
           }
         }
         nidInput.addEventListener('input', () => {
@@ -1248,11 +1058,11 @@
           statusSpan.className = 'dep-nid-status text-xs font-bold mt-1 block text-slate-500';
           try {
             const res = await rpcCheckCitizenId(val);
-            if (res.status === 'new') {
+            if (res.status === 'new' || res.status === 'exists_other_manager') {
               statusSpan.textContent = '✓ صحيح ومتاح وغير مسجل مسبقاً';
               statusSpan.className = 'dep-nid-status text-xs font-bold mt-1 block text-emerald-700';
             } else {
-              statusSpan.textContent = '✕ مسجل مسبقاً في النظام';
+              statusSpan.textContent = '✕ مسجل مسبقاً في هذه الحملة';
               statusSpan.className = 'dep-nid-status text-xs font-bold mt-1 block text-rose-700';
               nidInput.classList.add('!border-rose-500', '!bg-rose-50/40', 'dark:!bg-rose-950/30');
             }
@@ -1281,7 +1091,7 @@
 
         // Clear cache for IDs belonging to this existing record so re-submitting doesn't block them
         const primaryNid = cleanDigits(data.national_id || regState.verifiedNid);
-        if (primaryNid) regState.idCheckCache.set(primaryNid, { status: 'new', created_at: null });
+        if (primaryNid) regState.idCheckCache.set(`${regState.managerId}:${primaryNid}`, { status: 'new', created_at: null });
 
         // 2. الاسم الرباعي الكامل
         const fullNameVal = data.full_name || data.fullName || '';
@@ -1328,7 +1138,7 @@
           const spNid = cleanDigits(data.spouse_id || data.spouseId || '');
           document.getElementById('spouseId').value = spNid;
           if (spNid.length === 9) {
-            regState.idCheckCache.set(spNid, { status: 'new', created_at: null });
+            regState.idCheckCache.set(`${regState.managerId}:${spNid}`, { status: 'new', created_at: null });
           }
           if (data.spouse_dob || data.spouseDob) {
             setDateDropdowns(
@@ -1545,19 +1355,19 @@
         try {
           if (spouseId) {
             const spCheck = await rpcCheckCitizenId(spouseId);
-            if (spCheck.status !== 'new') {
+            if (spCheck.status !== 'new' && spCheck.status !== 'exists_other_manager') {
               submitBtn.disabled = false;
               submitTxt.textContent = regState.requestType === 'update' ? 'إرسال طلب التحديث' : 'إرسال طلب التسجيل';
-              return showFormErr(`رقم هوية الزوج/الزوجة (${spouseId}) مسجل مسبقاً في النظام ولا يمكن تكراره.`);
+              return showFormErr(`رقم هوية الزوج/الزوجة (${spouseId}) مسجل مسبقاً في هذه الحملة ولا يمكن تكراره.`);
             }
           }
 
           for (const member of familyMembers) {
             const mCheck = await rpcCheckCitizenId(member.national_id);
-            if (mCheck.status !== 'new') {
+            if (mCheck.status !== 'new' && mCheck.status !== 'exists_other_manager') {
               submitBtn.disabled = false;
               submitTxt.textContent = regState.requestType === 'update' ? 'إرسال طلب التحديث' : 'إرسال طلب التسجيل';
-              return showFormErr(`رقم هوية الفرد (${member.full_name} - ${member.national_id}) مسجل مسبقاً في النظام.`);
+              return showFormErr(`رقم هوية الفرد (${member.full_name} - ${member.national_id}) مسجل مسبقاً في هذه الحملة.`);
             }
           }
 
@@ -1565,6 +1375,8 @@
 
           const payload = {
             status: 'pending',
+            manager_id: regState.managerId,
+            campaign_title: regState.campaignTitle || null,
             national_id: nationalId,
             full_name: fullName,
             dob,
@@ -1586,13 +1398,13 @@
           const { error } = await sbClient.from('self_registrations').insert([payload]);
           if (error) {
             if (error.code === '23505') {
-              throw new Error('رقم الهوية هذا مسجل مسبقاً قيد المراجعة.');
+              throw new Error('رقم الهوية هذا مسجل مسبقاً قيد المراجعة في هذه الحملة.');
             }
             throw error;
           }
 
           recordSubmissionTimestamp();
-          regState.idCheckCache.set(nationalId, { status: 'pending', created_at: new Date().toISOString() });
+          regState.idCheckCache.set(`${regState.managerId}:${nationalId}`, { status: 'pending_here', created_at: new Date().toISOString() });
 
           // Show Success Card
           document.getElementById('step1Card').classList.add('hidden');
@@ -1613,66 +1425,15 @@
         }
       }
 
-      // ---------- PWA Install Prompt Handler ----------
-      function initPwaPromptButtons() {
-        let deferredPrompt = null;
-        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-        if (isStandalone) return;
-
-        const banner = document.getElementById('pwaBanner');
-        const headerBtn = document.getElementById('pwaInstallBtn');
-        const doBtn = document.getElementById('pwaBannerDoInstall');
-        const iosHint = document.getElementById('pwaIosHint');
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredPrompt = e;
-          headerBtn.classList.remove('hidden');
-          if (sessionStorage.getItem('tamkeen_reg_pwa_dismissed') !== '1') {
-            banner.classList.remove('hidden');
-          }
-        });
-
-        if (isIos) {
-          headerBtn.classList.remove('hidden');
-          iosHint.classList.remove('hidden');
-          doBtn.classList.add('hidden');
-          if (sessionStorage.getItem('tamkeen_reg_pwa_dismissed') !== '1') {
-            banner.classList.remove('hidden');
-          }
-        }
-
-        const triggerInstall = async () => {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const res = await deferredPrompt.userChoice;
-            if (res && res.outcome === 'accepted') {
-              deferredPrompt = null;
-              headerBtn.classList.add('hidden');
-              banner.classList.add('hidden');
-            }
-          } else if (isIos) {
-            banner.classList.remove('hidden');
-            banner.scrollIntoView({ behavior: 'smooth' });
-          }
-        };
-
-        headerBtn.addEventListener('click', triggerInstall);
-        doBtn.addEventListener('click', triggerInstall);
-        document.getElementById('pwaBannerDismiss').addEventListener('click', () => {
-          sessionStorage.setItem('tamkeen_reg_pwa_dismissed', '1');
-          banner.classList.add('hidden');
-        });
-      }
-
       // ---------- QR Code & Share Modal Handler ----------
       function initShareAndQrModal() {
         const encodedShareUrl = `https://wa.me/?text=${encodeURIComponent(WHATSAPP_SHARE_MESSAGE)}`;
         const waBtn = document.getElementById('whatsappShareBtn');
         const menuWaBtn = document.getElementById('menuWhatsappShareLink');
+        const qrUrlDisplay = document.getElementById('qrPortalUrlDisplay');
         if (waBtn) waBtn.href = encodedShareUrl;
         if (menuWaBtn) menuWaBtn.href = encodedShareUrl;
+        if (qrUrlDisplay) qrUrlDisplay.textContent = OFFICIAL_PORTAL_URL;
 
         const qrModal = document.getElementById('qrCodeModal');
         const qrBox = document.getElementById('qrCodeCanvasBox');
@@ -1758,6 +1519,7 @@
 
       // ---------- Initialization ----------
       window.addEventListener('DOMContentLoaded', () => {
+        loadManagerWorkspace();
         populateDateDropdowns(
           document.getElementById('regDobDay'),
           document.getElementById('regDobMonth'),
@@ -1950,7 +1712,6 @@
         });
 
         updateQuotaUI();
-        initPwaPromptButtons();
         initShareAndQrModal();
       });
     })();
