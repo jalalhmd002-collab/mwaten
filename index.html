@@ -595,17 +595,44 @@
         </div>
       </section>
 
-      <!-- DISTRACTION-FREE EXTERNAL LINK SCREEN -->
-      <section id="gatedExternalLinkCard" class="hidden py-10 text-center space-y-5 animate-fadeIn">
+      <!-- POST-VERIFICATION CHOICE CARD (#verifiedChoiceCard) -->
+      <section id="verifiedChoiceCard" class="hidden py-8 text-center space-y-5 animate-fadeIn">
         <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
+            ✓ تم التحقق من الهوية بنجاح
+          </span>
+          <h2 id="choiceTopicTitle" class="text-lg font-extrabold text-slate-900 leading-snug"></h2>
+          <p id="choiceTopicDesc" class="hidden text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <div class="pt-1 flex flex-col gap-2.5">
+          <a id="choiceExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="h-[44px] px-4 rounded-[0.65rem] bg-[#8a1538]/85 hover:bg-[#8a1538] backdrop-blur-md border border-[#fda4af]/40 text-white font-bold text-sm shadow-lg shadow-[#8a1538]/25 transition-all active:scale-[0.98] inline-flex items-center justify-center w-full">
+            <span>التسجيل من هنا</span>
+          </a>
+          <button type="button" id="choiceEditDataBtn" class="h-[44px] px-4 rounded-[0.65rem] bg-[#8a1538]/85 hover:bg-[#8a1538] backdrop-blur-md border border-[#fda4af]/40 text-white font-bold text-sm shadow-lg shadow-[#8a1538]/25 transition-all active:scale-[0.98] inline-flex items-center justify-center w-full cursor-pointer">
+            <span>تعديل بياناتي الأسرية</span>
+          </button>
+          <button type="button" data-action="back-to-step1" class="btn-outline w-full text-slate-500">
+            <span>رجوع للبداية</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- POST-SAVE CONFIRMATION CARD WITH OPTIONAL CAMPAIGN LINK -->
+      <section id="gatedExternalLinkCard" class="hidden py-8 text-center space-y-5 animate-fadeIn">
+        <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
+            ✓ تم حفظ بياناتك بنجاح
+          </span>
           <h2 id="gatedTopicTitle" class="text-lg font-extrabold text-slate-900 leading-snug"></h2>
+          <p id="gatedTopicDesc" class="hidden text-sm text-slate-600 leading-relaxed"></p>
         </div>
         <div class="pt-1 flex flex-col gap-2.5">
-          <a id="gatedExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-maroon w-full">
-            <span>الانتقال إلى الرابط الآن</span>
+          <a id="gatedExternalLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="h-[44px] px-4 rounded-[0.65rem] bg-[#8a1538]/85 hover:bg-[#8a1538] backdrop-blur-md border border-[#fda4af]/40 text-white font-bold text-sm shadow-lg shadow-[#8a1538]/25 transition-all active:scale-[0.98] inline-flex items-center justify-center w-full">
+            <span>التسجيل من هنا</span>
           </a>
           <button type="button" data-action="back-to-step1" class="btn-outline w-full">
-            رجوع
+            <span>رجوع للبداية</span>
           </button>
         </div>
       </section>
@@ -657,10 +684,13 @@
       const regState = {
         managerId: ACTIVE_MANAGER_ID,
         topicTitle: '',
+        topicDescription: '',
         externalLink: '',
         verifiedNid: '',
         requestType: 'new', // 'new' | 'update'
         existingCitizenData: null,
+        verifiedPhone: '',
+        verifiedDobParts: { day: '', month: '', year: '' },
         spouseIdValid: true,
         dependentCounter: 0,
         idCheckCache: new Map(),
@@ -757,7 +787,7 @@
         try {
           const { data, error } = await sbClient
             .from('campaign_links')
-            .select('id, manager_id, topic_title, external_link, is_active')
+            .select('*')
             .eq('is_active', true)
             .eq('manager_id', regState.managerId)
             .order('created_at', { ascending: false })
@@ -766,14 +796,17 @@
           if (!error && Array.isArray(data) && data.length > 0) {
             const row = data[0];
             regState.topicTitle = (row.topic_title || '').trim();
+            regState.topicDescription = (row.description || row.topic_description || '').trim();
             regState.externalLink = (row.external_link || '').trim();
           } else {
             regState.topicTitle = '';
+            regState.topicDescription = '';
             regState.externalLink = '';
           }
         } catch (err) {
           console.warn('Unable to fetch active campaign link:', err);
           regState.topicTitle = '';
+          regState.topicDescription = '';
           regState.externalLink = '';
         }
       }
@@ -782,20 +815,80 @@
         return Boolean(regState.externalLink);
       }
 
+      function hideAllFlowCards() {
+        ['step1Card', 'step2Card', 'step3SuccessCard', 'verifiedChoiceCard', 'gatedExternalLinkCard'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.add('hidden');
+            el.style.display = 'none';
+          }
+        });
+      }
+
+      function showVerifiedChoiceCard() {
+        hideAllFlowCards();
+        const choiceCard = document.getElementById('verifiedChoiceCard');
+        const titleEl = document.getElementById('choiceTopicTitle');
+        const descEl = document.getElementById('choiceTopicDesc');
+        const linkBtn = document.getElementById('choiceExternalLinkBtn');
+
+        if (titleEl) {
+          titleEl.textContent = regState.topicTitle || 'الحملة الحالية متاحة للتسجيل';
+        }
+        if (descEl) {
+          if (regState.topicDescription) {
+            descEl.textContent = regState.topicDescription;
+            descEl.classList.remove('hidden');
+          } else {
+            descEl.textContent = '';
+            descEl.classList.add('hidden');
+          }
+        }
+        if (linkBtn) {
+          linkBtn.href = regState.externalLink || '#';
+        }
+
+        if (choiceCard) {
+          choiceCard.classList.remove('hidden');
+          choiceCard.style.display = 'block';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openPrefilledEditFormFromVerifiedState() {
+        unlockRegistrationForm(regState.verifiedNid, 'update');
+        if (regState.verifiedPhone) {
+          document.getElementById('regPhone').value = regState.verifiedPhone;
+        }
+        if (regState.verifiedDobParts) {
+          document.getElementById('regDobDay').value = regState.verifiedDobParts.day || '';
+          document.getElementById('regDobMonth').value = regState.verifiedDobParts.month || '';
+          document.getElementById('regDobYear').value = regState.verifiedDobParts.year || '';
+        }
+        if (regState.existingCitizenData) {
+          prefillRegistrationForm(regState.existingCitizenData);
+        }
+        showToast('يمكنك تعديل بياناتك الأسرية وحفظ التحديثات');
+      }
+
       function showGatedExternalLinkScreen() {
-        const step1 = document.getElementById('step1Card');
-        const step2 = document.getElementById('step2Card');
-        const successCard = document.getElementById('step3SuccessCard');
+        hideAllFlowCards();
         const linkCard = document.getElementById('gatedExternalLinkCard');
         const topicEl = document.getElementById('gatedTopicTitle');
+        const descEl = document.getElementById('gatedTopicDesc');
         const linkBtn = document.getElementById('gatedExternalLinkBtn');
 
-        if (step1) { step1.classList.add('hidden'); step1.style.display = 'none'; }
-        if (step2) { step2.classList.add('hidden'); step2.style.display = 'none'; }
-        if (successCard) { successCard.classList.add('hidden'); successCard.style.display = 'none'; }
-
         if (topicEl) {
-          topicEl.textContent = regState.topicTitle || 'رابط التسجيل الخارجي';
+          topicEl.textContent = regState.topicTitle || 'الحملة الحالية متاحة للتسجيل';
+        }
+        if (descEl) {
+          if (regState.topicDescription) {
+            descEl.textContent = regState.topicDescription;
+            descEl.classList.remove('hidden');
+          } else {
+            descEl.textContent = '';
+            descEl.classList.add('hidden');
+          }
         }
         if (linkBtn) {
           linkBtn.href = regState.externalLink;
@@ -963,6 +1056,8 @@
         regState.verifiedNid = '';
         regState.requestType = 'new';
         regState.existingCitizenData = null;
+        regState.verifiedPhone = '';
+        regState.verifiedDobParts = { day: '', month: '', year: '' };
         regState.spouseIdValid = true;
         regState.dependentCounter = 0;
 
@@ -996,13 +1091,7 @@
         famCard.classList.add('hidden');
         famCard.style.display = 'none';
 
-        document.getElementById('step2Card').classList.add('hidden');
-        document.getElementById('step3SuccessCard').classList.add('hidden');
-        const linkCard = document.getElementById('gatedExternalLinkCard');
-        if (linkCard) {
-          linkCard.classList.add('hidden');
-          linkCard.style.display = 'none';
-        }
+        hideAllFlowCards();
 
         document.getElementById('step1Card').classList.remove('hidden');
         document.getElementById('step1Card').style.display = 'block';
@@ -1035,12 +1124,7 @@
           document.getElementById('submitBtnText').textContent = 'إرسال طلب التسجيل';
         }
 
-        const regCard = document.getElementById('statusRegisteredCard');
-        const famCard = document.getElementById('statusFamilyMemberCard');
-        regCard.classList.add('hidden');
-        regCard.style.display = 'none';
-        famCard.classList.add('hidden');
-        famCard.style.display = 'none';
+        hideAllFlowCards();
 
         const step2El = document.getElementById('step2Card');
         step2El.classList.remove('hidden');
@@ -1621,13 +1705,11 @@
 
           if (hasActiveExternalLink()) {
             showGatedExternalLinkScreen();
-            showToast('تم حفظ البيانات بنجاح');
+            showToast('تم حفظ بياناتك بنجاح');
           } else {
             showFinalSuccessScreen(
               nationalId,
-              regState.requestType === 'update'
-                ? 'تم حفظ وتحديث بياناتك بنجاح!'
-                : 'تم استلام طلبك بنجاح!'
+              'تم حفظ بياناتك بنجاح'
             );
           }
         } catch (err) {
@@ -1642,12 +1724,8 @@
       }
 
       function showFinalSuccessScreen(nationalId, titleText) {
-        const step1 = document.getElementById('step1Card');
-        const step2 = document.getElementById('step2Card');
+        hideAllFlowCards();
         const successCard = document.getElementById('step3SuccessCard');
-
-        if (step1) { step1.classList.add('hidden'); step1.style.display = 'none'; }
-        if (step2) { step2.classList.add('hidden'); step2.style.display = 'none'; }
 
         document.getElementById('successTitle').textContent = titleText;
         document.getElementById('successNidText').textContent = nationalId;
@@ -1656,7 +1734,7 @@
           successCard.style.display = 'block';
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('تم إرسال البيانات بنجاح');
+        showToast('تم حفظ بياناتك بنجاح');
       }
 
       // ---------- DOMContentLoaded Initialization ----------
@@ -1720,20 +1798,21 @@
           try {
             const res = await rpcVerifyCitizenUpdate(regState.verifiedNid, phone, dob);
             if (res && res.verified) {
+              regState.verifiedPhone = phone;
+              regState.verifiedDobParts = {
+                day: document.getElementById('verifyDobDay').value,
+                month: document.getElementById('verifyDobMonth').value,
+                year: document.getElementById('verifyDobYear').value
+              };
+              if (res.data) {
+                regState.existingCitizenData = res.data;
+              }
+
               if (hasActiveExternalLink()) {
-                showGatedExternalLinkScreen();
+                showVerifiedChoiceCard();
                 showToast('تم التحقق من الهوية بنجاح');
               } else {
-                unlockRegistrationForm(regState.verifiedNid, 'update');
-                document.getElementById('regPhone').value = phone;
-                document.getElementById('regDobDay').value = document.getElementById('verifyDobDay').value;
-                document.getElementById('regDobMonth').value = document.getElementById('verifyDobMonth').value;
-                document.getElementById('regDobYear').value = document.getElementById('verifyDobYear').value;
-                const recordToPrefill = res.data || regState.existingCitizenData;
-                if (recordToPrefill) {
-                  prefillRegistrationForm(recordToPrefill);
-                }
-                showToast('تم التحقق وجلب بياناتك المسجلة! يمكنك تعديل الحقول المطلوبة');
+                openPrefilledEditFormFromVerifiedState();
               }
             } else {
               errEl.textContent = (res && res.message) || 'رقم الهاتف أو تاريخ الميلاد غير مطابق للسجل المسجل.';
@@ -1746,6 +1825,11 @@
             btn.disabled = false;
             btn.textContent = 'تحقق والمتابعة';
           }
+        });
+
+        // Choice Card secondary button -> open pre-filled edit form
+        document.getElementById('choiceEditDataBtn')?.addEventListener('click', () => {
+          openPrefilledEditFormFromVerifiedState();
         });
 
         // Marital status -> toggle spouse section
