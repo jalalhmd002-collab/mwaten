@@ -1,0 +1,130 @@
+
+    :root {
+      --burgundy: #881337;
+      --burgundy-hover: #700f2d;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --divider: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      color-scheme: light;
+    }
+
+    * {
+      font-family: 'Cairo', sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 15px;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overscroll-behavior-y: none;
+    }
+
+    .num-en, input[type="number"], input[type="tel"], input[inputmode="numeric"] {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    span.num-en, strong.num-en { display: inline-block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.18s ease-out forwards; }
+
+    /* Clean Flat Inputs */
+    .app-input {
+      width: 100%;
+      height: 44px;
+      padding: 0.5rem 0.85rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      outline: none;
+    }
+    textarea.app-input {
+      height: auto;
+      min-height: 78px;
+      padding-top: 0.6rem;
+      padding-bottom: 0.6rem;
+    }
+    .app-input:focus {
+      background-color: var(--bg);
+      border-color: var(--burgundy);
+    }
+    .app-input[readonly] {
+      background-color: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      font-weight: 700;
+    }
+
+    .app-label {
+      display: block;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-size: 0.875rem; /* text-sm */
+      margin-bottom: 0.35rem;
+    }
+
+    /* Clean Action Buttons */
+    .btn-maroon {
+      height: 44px;
+      padding: 0 1.15rem;
+      border-radius: 0.65rem;
+      background-color: #881337;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+    .btn-maroon:hover:not(:disabled) { background-color: #700f2d; }
+    .btn-maroon:active:not(:disabled) { transform: scale(0.98); }
+    .btn-maroon:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-outline {
+      height: 44px;
+      padding: 0 1rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: border-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-outline:hover:not(:disabled) { border-color: #881337; color: #881337; }
+    .btn-outline:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .sheet-divider {
+      border-bottom: 1px solid var(--divider);
+    }
+  
