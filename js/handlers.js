@@ -178,6 +178,9 @@
       return showFormErr('رقم الواتساب المدخل غير مكتمل (مثال: 0599123456).');
     }
     if (!maritalStatus) return showFormErr('يرجى اختيار الحالة الاجتماعية.');
+    const adults = maritalStatus === 'متزوج/متزوجة' ? 2 : 1;
+    if (familySize !== adults + document.querySelectorAll('#dependentsContainer .dependent-row').length)
+      return showFormErr('تحقق من عدد أفراد الأسرة، بما فيهم الزوج أو الزوجة والمعالون.');
     if (isNaN(familySize) || familySize < 1) return showFormErr('يرجى إدخال عدد أفراد الأسرة بشكل صحيح.');
 
     let spouseName = '';
@@ -401,7 +404,7 @@
         document.getElementById('spouseDobYear').value = '';
         regState.spouseIdValid = true;
       }
-      syncDependentRowsWithFamilySize();
+      updateFamilySizeFromRows();
     });
 
     const spouseIdEl = document.getElementById('spouseId');
