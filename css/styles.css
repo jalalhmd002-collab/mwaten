@@ -42,14 +42,15 @@
       display: block;
       min-width: 0;
       margin: 0;
-      padding: 0.45rem 0.65rem;
+      padding: 0.55rem 0.85rem;
       overflow: hidden;
       border-inline-start: 3px solid var(--burgundy);
       border-radius: 0.45rem;
       background: var(--surface-alt);
       color: var(--text-primary);
-      font-size: 0.85rem;
+      font-size: 1.0625rem;
       font-weight: 700;
+      text-align: center;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
